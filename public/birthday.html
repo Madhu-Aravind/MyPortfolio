@@ -135,6 +135,16 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none;font:
 .inp:focus{outline:0;box-shadow:0 0 0 1.5px var(--g2) inset,0 0 24px #e2b56533}
 .inp::placeholder{color:#cdb6c699}
 textarea.inp{height:auto;min-height:7.2rem;padding:1rem 1.1rem;resize:none;line-height:1.5;text-align:left;font-size:1rem}
+/* date invite */
+.dbtns{display:flex;align-items:center;justify-content:center;gap:1rem;min-height:7.5rem;margin-top:.4rem}
+.dbtns .btn{transition:transform .35s var(--ease),box-shadow .3s,font-size .35s var(--ease),padding .35s var(--ease)}
+.btn.noon{box-shadow:inset 0 0 0 1.5px var(--g2);color:var(--g1)}
+.dpick{display:flex;flex-direction:column;align-items:center;width:100%}
+.dpick .inp{color-scheme:dark;text-align:center;cursor:pointer}
+.derr{margin:.2rem 0 .9rem;color:#ffb4b4;font-size:.88rem}
+.ddone{width:min(100%,22rem)}
+.ddone .big{display:block;margin:.2rem 0 .3rem;font:700 1.35rem/1.25 var(--serif);color:var(--g1)}
+.ddone .when{margin:0 0 1.2rem;font:italic 500 1.1rem/1.4 var(--serif)}
 /* finale */
 .hb{margin:0;font:700 clamp(2.7rem,13.5vw,4.8rem)/1.02 var(--serif);letter-spacing:.07em;color:#f8ead8;text-shadow:0 8px 40px #000a}.hb span{display:block}
 .fn{margin:.3rem 0 1rem;font:700 clamp(2.5rem,11.5vw,3.5rem)/1.1 var(--hand);color:#ffe0a0;text-shadow:0 0 28px #ffb84d88}
@@ -460,13 +470,36 @@ body[data-s="surprise"]::before{opacity:.22}
 </section>
 
 <section class="scene" id="wish">
-  <p class="eyebrow">before the finale</p><h2 class="title">Make a wish</h2>
+  <p class="eyebrow">almost there</p><h2 class="title">Make a wish</h2>
   <p class="sub">Type any wish, big or small. I’ll do my best to make it happen for you.</p>
   <textarea class="inp" id="wtxt" maxlength="240" rows="4" placeholder="Write your wish here…" autocomplete="off"></textarea>
   <button class="btn" id="wgo" type="button" disabled>Make it happen <svg class="ic"><use href="#i-sparkle"/></svg></button>
 </section>
 
 
+
+<section class="scene" id="date">
+  <p class="eyebrow">one small question</p>
+  <h2 class="title">Can we have a <span class="gt">date?</span></h2>
+  <div id="dask">
+    <p class="sub" style="margin-left:auto;margin-right:auto">Not just any day. A real date, just you and me.</p>
+    <div class="dbtns">
+      <button class="btn" id="dyes" type="button"><svg class="ic"><use href="#i-heart"/></svg>Yes</button>
+      <button class="btn ghost" id="dno" type="button" role="switch" aria-checked="false">No</button>
+    </div>
+  </div>
+  <div class="dpick" id="dpick" hidden>
+    <p class="sub" style="margin-bottom:1rem">Yay! Pick a day that works for you 💖</p>
+    <input class="inp" id="ddate" type="date" aria-label="Choose a date">
+    <p class="derr" id="derr" hidden>Couldn’t send that. Please try again.</p>
+    <button class="btn" id="dgo" type="button" disabled><svg class="ic"><use href="#i-calendar"/></svg><span id="dgot">Confirm our date</span></button>
+  </div>
+  <div class="glass ddone" id="ddone" hidden style="padding:1.5rem 1.3rem">
+    <span class="big"><svg class="ic" style="vertical-align:-.2em"><use href="#i-check"/></svg> It’s a date!</span>
+    <p class="when" id="dwhen"></p>
+    <button class="btn" id="dnext" type="button">Continue <svg class="ic"><use href="#i-arrow"/></svg></button>
+  </div>
+</section>
 
 <section class="scene" id="finale">
   <h1 class="hb"><span>HAPPY</span><span>BIRTHDAY</span></h1><p class="fn" id="fname"></p>
@@ -561,7 +594,7 @@ const MOVIE = BG("#2a0d3a", "#5b1d5f") + '<rect x="60" y="14" width="280" height
 const RAIN = BG("#6b7fa8", "#c7d6f5") + '<ellipse cx="200" cy="250" rx="200" ry="14" fill="#9fb4dc"/>' + couple0 + '<path d="M100 72Q200 -35 300 72Q275 56 250 72Q225 56 200 72Q175 56 150 72Q125 56 100 72z" fill="#ff3d7f"/><path d="M200 72v16" stroke="#3a1330" stroke-width="4"/><g stroke="#fff" stroke-width="2.5" opacity=".7" stroke-linecap="round"><path d="M30 20l-6 18M80 60l-6 18M330 30l-6 18M370 90l-6 18M40 150l-6 18M360 170l-6 18M20 220l-6 18M380 230l-6 18"/></g>';
 const ORDER = [SCN[0], CAFE, MOVIE, SCN[1], RAIN, SCN[2]];
 const scene = i => "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">' + ORDER[i % ORDER.length] + '</svg>');
-const IDS = ["pass", "heart", "surprise", "teddy", "cake", "sky", "memory", "letter", "wish", "finale"];
+const IDS = ["pass", "heart", "surprise", "teddy", "cake", "sky", "memory", "letter", "wish", "date", "finale"];
 let curId = "", busy = false, ans = { wish: "", when: null }; const enter = {}, root = document.documentElement;
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } };
 
@@ -848,6 +881,57 @@ $("#wgo").onclick = async () => {
     alert("Could not send your wish. Please try again.");
   }
 };
+
+// ---------- 10 date invite ----------
+const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+let dGrow = 0, dNoOn = false, dSending = false;
+enter.date = () => {
+  dGrow = 0; dNoOn = false; dSending = false;
+  const y = $("#dyes"), n = $("#dno");
+  y.style.fontSize = ""; y.style.padding = ""; n.style.transform = ""; n.classList.remove("noon"); n.setAttribute("aria-checked", "false");
+  $("#dask").hidden = false; $("#dpick").hidden = true; $("#ddone").hidden = true; $("#derr").hidden = true;
+  const di = $("#ddate"); di.value = ""; di.min = todayISO(); $("#dgo").disabled = true;
+};
+// "No" can be toggled but never counts as an answer; every tap makes "Yes" bigger.
+$("#dno").onclick = () => {
+  dNoOn = !dNoOn; dGrow = Math.min(dGrow + 1, 6);
+  const n = $("#dno"), y = $("#dyes");
+  n.classList.toggle("noon", dNoOn); n.setAttribute("aria-checked", String(dNoOn));
+  n.style.transform = "scale(" + Math.max(1 - dGrow * 0.07, 0.6) + ")";
+  y.style.fontSize = (0.95 + dGrow * 0.17) + "rem"; y.style.padding = "0 " + (1.9 + dGrow * 0.35) + "rem";
+  buzz(15);
+};
+$("#dyes").onclick = () => { confetti(...center($("#dyes")), 40); buzz(30); $("#dask").hidden = true; $("#dpick").hidden = false; };
+$("#ddate").oninput = e => { $("#dgo").disabled = !e.target.value || dSending; $("#derr").hidden = true; };
+$("#dgo").onclick = async () => {
+  const picked = $("#ddate").value;
+  if (!picked || dSending) return;
+  dSending = true; $("#dgo").disabled = true; $("#dgot").textContent = "Confirming…"; $("#derr").hidden = true;
+  const pretty = new Date(picked + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  try {
+    const response = await fetch("https://formspree.io/f/mrpkevej", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: "Birthday Surprise - Date confirmed: " + pretty,
+        answer: "Yes",
+        date: picked,
+        date_readable: pretty,
+        message: CONFIG.her + " said YES to a date on " + pretty + " (" + picked + ")."
+      })
+    });
+    if (!response.ok) throw new Error("Formspree submission failed");
+    ans.when = picked;
+    $("#dpick").hidden = true; $("#dwhen").textContent = pretty; $("#ddone").hidden = false;
+    confetti(...center($("#ddone")), 60); buzz(40);
+  } catch (error) {
+    console.error("Birthday date submission error:", error);
+    $("#derr").hidden = false;
+  } finally {
+    dSending = false; $("#dgot").textContent = "Confirm our date"; $("#dgo").disabled = !$("#ddate").value;
+  }
+};
+$("#dnext").onclick = () => next();
 
 // ---------- 11 finale ----------
 let fwTimer = 0;
