@@ -820,7 +820,51 @@ $("#env").onclick = openLetter; $("#env").onkeydown = e => { if (e.key === "Ente
 // ---------- 9 wish ----------
 enter.wish = () => { ans.wish = ""; $("#wtxt").value = ""; $("#wgo").disabled = true; };
 $("#wtxt").oninput = e => { ans.wish = e.target.value.trim(); $("#wgo").disabled = !ans.wish; };
-$("#wgo").onclick = () => { confetti(...center($("#wgo")), 50); buzz(30); setTimeout(next, 900); };
+
+$("#wgo").onclick = async () => {
+  const wish = $("#wtxt").value.trim();
+
+  if (!wish) return;
+
+  $("#wgo").disabled = true;
+  $("#wgo").textContent = "Sending your wish...";
+
+  try {
+    const response = await fetch(
+      "https://formspree.io/f/mrpkevej",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          message: wish,
+          _subject: "Birthday Surprise - New Wish"
+          _replyto: "noreply@example.com"
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Sending failed");
+    }
+
+    confetti(...center($("#wgo")), 50);
+    buzz(30);
+
+    $("#wgo").textContent = "Wish Sent❤️";
+
+    setTimeout(next, 900);
+
+  } catch (error) {
+    $("#wgo").disabled = false;
+    $("#wgo").textContent = "Send Wish";
+
+    alert("Could not send the wish. Please try again.");
+  }
+};
+
 
 // ---------- 11 finale ----------
 let fwTimer = 0;
