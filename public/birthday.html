@@ -820,7 +820,34 @@ $("#env").onclick = openLetter; $("#env").onkeydown = e => { if (e.key === "Ente
 // ---------- 9 wish ----------
 enter.wish = () => { ans.wish = ""; $("#wtxt").value = ""; $("#wgo").disabled = true; };
 $("#wtxt").oninput = e => { ans.wish = e.target.value.trim(); $("#wgo").disabled = !ans.wish; };
-$("#wgo").onclick = () => { confetti(...center($("#wgo")), 50); buzz(30); setTimeout(next, 900); };
+$("#wgo").onclick = async () => {
+  const wish = $("#wtxt").value.trim();
+  if (!wish) return;
+
+  try {
+    const response = await fetch("https://formspree.io/f/mrpkevej", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        message: wish,
+        _subject: "Birthday Surprise - New Wish"
+      })
+    });
+
+    if (!response.ok) throw new Error("Formspree submission failed");
+
+    // Keep the original birthday-page behavior unchanged after successful submission.
+    confetti(...center($("#wgo")), 50);
+    buzz(30);
+    setTimeout(next, 900);
+  } catch (error) {
+    console.error("Birthday wish submission error:", error);
+    alert("Could not send your wish. Please try again.");
+  }
+};
 
 // ---------- 11 finale ----------
 let fwTimer = 0;
