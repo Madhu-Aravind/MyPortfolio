@@ -800,14 +800,30 @@ $("#wgo").onclick = () => { confetti(...center($("#wgo")), 50); buzz(30); setTim
 
 // ---------- 11 finale ----------
 let fwTimer = 0;
+
 enter.finale = () => {
-  const w = ans.wish || "a surprise";
-  $("#fname").textContent = CONFIG.her + "!"; $("#fwish").textContent = "Your wish: " + w; $("#fmade").textContent = CONFIG.outro + " — " + CONFIG.from;
-  const msg = CONFIG.her + "’s wish: " + w + "\n\nThank you for the best surprise, " + CONFIG.from;
-  $("#fsend").href = "https://wa.me/" + (CONFIG.sendTo || "") + "?text=" + encodeURIComponent(msg); $("#fsendt").textContent = "Send " + CONFIG.from + " my wish";
-  $("#fcopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); $("#fcopy").lastChild.textContent = "Copied"; } catch (e) { $("#fmade").textContent = msg; } };
-  clearInterval(fwTimer); let n = 0; fwTimer = setInterval(() => { if (!alive("finale")) return clearInterval(fwTimer); firework(rnd(FW * .15, FW * .85), rnd(FH * .12, FH * .5)); if (++n % 3 === 0) confetti(rnd(FW * .2, FW * .8), -10, 20); }, 900); firework(FW / 2, FH * .3);
+  $("#fname").textContent = CONFIG.her + "!";
+
+  clearInterval(fwTimer);
+
+  let n = 0;
+
+  fwTimer = setInterval(() => {
+    if (!alive("finale")) return clearInterval(fwTimer);
+
+    firework(
+      rnd(FW * 0.15, FW * 0.85),
+      rnd(FH * 0.12, FH * 0.5)
+    );
+
+    if (++n % 3 === 0) {
+      confetti(rnd(FW * 0.2, FW * 0.8), -10, 20);
+    }
+  }, 900);
+
+  firework(FW / 2, FH * 0.3);
 };
+
 $("#freplay").onclick = () => location.reload();
 go("pass");
 </script>
