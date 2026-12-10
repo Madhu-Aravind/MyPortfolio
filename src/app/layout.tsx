@@ -4,6 +4,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { FloatingControls } from "@/components/layout/FloatingControls";
+import BirthdayFloatingButton from "@/components/BirthdayFloatingButton";
 
 export const metadata: Metadata = {
   title: "M Aravind — Embedded Systems Engineer",
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
 };
 
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
@@ -32,8 +34,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main className="flex-1">{children}</main>
           <Footer />
           <FloatingControls />
+          <BirthdayFloatingButton />
         </ThemeProvider>
       </body>
     </html>
   );
 }
+
